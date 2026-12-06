@@ -9,6 +9,7 @@ const { respond } = require('./support');
 const scheduler = require('./scheduler');
 const commands = require('./commands');
 const { deploy } = require('./deploy-commands');
+const { ekstraIsle, ekstraKayit } = require('./ekstra');
 const { startKeepAliveServer } = require('./keepAlive');
 const { detectLang, t } = require('./util');
 
@@ -43,6 +44,7 @@ client.once('ready', async () => {
     deploy().catch((e) => console.error('[Komut] Kayıt hatası:', e.message));
   }
   scheduler.start(client);
+  await ekstraKayit(client).catch((e) => console.error('[Ekstra] Kayıt hatası:', e.message));
 });
 
 // ---------------- mesaj akışı ----------------
@@ -109,6 +111,10 @@ client.on('messageUpdate', async (oldM, newM) => {
 
 // ---------------- komutlar ----------------
 client.on('interactionCreate', async (interaction) => {
+  // Ekstra komutlar (bug, öneri, ticket, playtest, çekiliş, rol paneli, bilgi).
+  // Modal açma bu noktada ilk cevap olmalı, o yüzden defer'dan önce çalışır.
+  if (await ekstraIsle(interaction)) return;
+
   if (!interaction.isChatInputCommand()) return;
   console.log('[Komut] alındı:', interaction.commandName, interaction.guild?.name);
   try {
@@ -173,9 +179,3 @@ client.login(process.env.DISCORD_TOKEN.trim()).catch((e) => {
 });
 client.on('debug', (m) => { if (/Preparing to connect|Session Limit|identify|Heartbeat acknowledged|Ready|Shard/i.test(m)) console.log('[WS]', m.slice(0, 160)); });
 client.rest.on('rateLimited', (i) => console.warn('[RateLimit]', i.route, i.timeToReset + 'ms'));
-setTimeout(() => {
-  if (!client.isReady()) {
-    console.error('[UYARI] 60 sn oldu, bağlanamadı. Süreç yeniden başlatılıyor...');
-    process.exit(1);
-  }
-}, 60000);
