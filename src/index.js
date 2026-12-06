@@ -171,6 +171,11 @@ process.on('uncaughtException', (e) => console.error('[Kritik]', e));
 client.login(process.env.DISCORD_TOKEN.trim()).catch((e) => {
   console.error('[LOGIN HATASI]', e.message);
 });
+client.on('debug', (m) => { if (/Preparing to connect|Session Limit|identify|Heartbeat acknowledged|Ready|Shard/i.test(m)) console.log('[WS]', m.slice(0, 160)); });
+client.rest.on('rateLimited', (i) => console.warn('[RateLimit]', i.route, i.timeToReset + 'ms'));
 setTimeout(() => {
-  if (!client.isReady()) console.error('[UYARI] 45 sn oldu, bot hâlâ bağlanamadı. Token / intent / Node sürümünü kontrol et.');
-}, 45000);
+  if (!client.isReady()) {
+    console.error('[UYARI] 60 sn oldu, bağlanamadı. Süreç yeniden başlatılıyor...');
+    process.exit(1);
+  }
+}, 60000);
