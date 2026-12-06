@@ -157,4 +157,9 @@ client.on('shardDisconnect', (ev, id) => console.warn(`[Shard ${id}] koptu (${ev
 process.on('unhandledRejection', (e) => console.error('[Kritik]', e));
 process.on('uncaughtException', (e) => console.error('[Kritik]', e));
 
-client.login(process.env.DISCORD_TOKEN.trim());
+client.login(process.env.DISCORD_TOKEN.trim()).catch((e) => {
+  console.error('[LOGIN HATASI]', e.message);
+});
+setTimeout(() => {
+  if (!client.isReady()) console.error('[UYARI] 45 sn oldu, bot hâlâ bağlanamadı. Token / intent / Node sürümünü kontrol et.');
+}, 45000);
