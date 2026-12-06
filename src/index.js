@@ -110,7 +110,17 @@ client.on('messageUpdate', async (oldM, newM) => {
 // ---------------- komutlar ----------------
 client.on('interactionCreate', async (interaction) => {
   if (!interaction.isChatInputCommand()) return;
-  try { await commands.handle(interaction, client); }
+  try {
+    await interaction.deferReply({ flags: 64 });
+    const origReply = interaction.reply.bind(interaction);
+    interaction.reply = (o) => {
+      if (typeof o === 'string') return interaction.editReply(o);
+      const { flags, ephemeral, ...rest } = o;
+      return interaction.editReply(rest);
+    };
+    interaction.deferReply = async () => {};
+    await commands.handle(interaction, client);
+  }
   catch (e) {
     console.error('[Komut] Hata:', e);
     const msg = { content: 'Bir hata oluştu.', flags: 64 };
