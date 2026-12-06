@@ -110,6 +110,7 @@ client.on('messageUpdate', async (oldM, newM) => {
 // ---------------- komutlar ----------------
 client.on('interactionCreate', async (interaction) => {
   if (!interaction.isChatInputCommand()) return;
+  console.log('[Komut] alındı:', interaction.commandName, interaction.guild?.name);
   try {
     await interaction.deferReply({ flags: 64 });
     const origReply = interaction.reply.bind(interaction);
