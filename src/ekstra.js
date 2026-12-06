@@ -1,4 +1,11 @@
-const admin = require('firebase-admin');
+function db() {
+  if (!admin.apps.length) {
+    const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+    if (!raw) throw new Error('FIREBASE_SERVICE_ACCOUNT_JSON tanımlı değil');
+    admin.initializeApp({ credential: admin.credential.cert(JSON.parse(raw)) });
+  }
+  return admin.firestore();
+}
 const {
   SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle,
   ModalBuilder, TextInputBuilder, TextInputStyle, ChannelType, PermissionFlagsBits, MessageFlags,
@@ -378,12 +385,14 @@ async function ekstraKayit(client) {
     await client.application.commands.create(c.toJSON())
       .catch((e) => console.error('[Ekstra] Komut kaydı:', c.name, e.message));
   }
-  const acik = await db().collection('cekilis').where('bitti', '==', false).get();
-  acik.forEach((doc) => {
-    const kalan = Math.max(0, doc.data().bitis - Date.now());
-    setTimeout(() => cekilisBitir(client, doc.id).catch(console.error), kalan);
-  });
-  console.log(`[Ekstra] ${komutlar.length} komut hazır, ${acik.size} çekiliş takipte.`);
+  try {
+    const acik = await db().collection('cekilis').where('bitti', '==', false).get();
+    acik.forEach((doc) => {
+      const kalan = Math.max(0, doc.data().bitis - Date.now());
+      setTimeout(() => cekilisBitir(client, doc.id).catch(console.error), kalan);
+    });
+    console.log(`[Ekstra] ${komutlar.length} komut hazır, ${acik.size} çekiliş takipte.`);
+  } catch (e) {
+    console.error('[Ekstra] Firebase hazır değil, çekiliş kurtarma atlandı:', e.message);
+  }
 }
-
-module.exports = { ekstraIsle, ekstraKayit };
