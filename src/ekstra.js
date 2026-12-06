@@ -1,3 +1,9 @@
+const admin = require('firebase-admin');
+const {
+  SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle,
+  ModalBuilder, TextInputBuilder, TextInputStyle, ChannelType, PermissionFlagsBits, MessageFlags,
+} = require('discord.js');
+
 function db() {
   if (!admin.apps.length) {
     const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
@@ -6,12 +12,7 @@ function db() {
   }
   return admin.firestore();
 }
-const {
-  SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle,
-  ModalBuilder, TextInputBuilder, TextInputStyle, ChannelType, PermissionFlagsBits, MessageFlags,
-} = require('discord.js');
 
-const db = () => admin.firestore();
 const EPH = MessageFlags.Ephemeral;
 const ROLLER = ['Oyuncu', 'Geliştirici', 'Sanatçı', 'Playtester'];
 const KANAL_TURLERI = ['bug', 'oneri', 'playtest', 'ticket'];
@@ -396,3 +397,5 @@ async function ekstraKayit(client) {
     console.error('[Ekstra] Firebase hazır değil, çekiliş kurtarma atlandı:', e.message);
   }
 }
+
+module.exports = { ekstraIsle, ekstraKayit };
